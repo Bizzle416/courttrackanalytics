@@ -913,6 +913,15 @@ function oppTeamTotals(g){
    Page-level only: the data still reaches the browser until team-data filters it by package. */
 function oppShotsAllowed(){try{return TEAM_PACKAGE==='team_plus'||CT_AUTH.isAdmin();}catch(e){return false;}}
 function oppShots(g){if(!oppShotsAllowed())return[];return(g.shots||[]).filter(s=>s.shotTeam==='opp');}
+/* FTVIOL v1 */
+// Team FT violations (tracker Nov 2026). s = violated while shooting (FT voided), d = violated while defending (opp re-shoots).
+// Counters live on g.teamA / g.teamB; games logged before this feature have none -> 0.
+function ftViolCounts(g){
+  const c=T=>({s:+((T&&T.ftViolShoot)||0)||0,d:+((T&&T.ftViolDef)||0)||0});
+  const us=c(g.teamA||g.summary),them=c(g.teamB||g.oppSummary);
+  us.t=us.s+us.d;them.t=them.s+them.d;return{us,them};
+}
+function ftViolTxt(f){return f.t+(f.t?' <span style="color:var(--muted);">('+f.s+' voided · '+f.d+' re-shoot)</span>':'');}
 function timeoutCounts(g){
   let h=0,a=0;
   (g.timeline||[]).forEach(ev=>{if(ev.type==='timeout')h++;else if(ev.type==='opp_timeout')a++;});
@@ -1365,6 +1374,8 @@ function vOverview(d){
   h+='<div class="tile t-win"><div class="v disp">'+(toPts.home/n).toFixed(1)+'</div><div class="l">Pts off turnovers</div></div>';
   h+='<div class="tile t-loss"><div class="v disp">'+(toPts.opp/n).toFixed(1)+'</div><div class="l">Opp pts off our TOV</div></div>';
   h+='<div class="tile t-amber"><div class="v disp">'+foul+' · '+viol+'</div><div class="l">Fouls · Violations</div></div>';
+  {const fv=gs.map(ftViolCounts),fs=fv.reduce((a,x)=>a+x.us.s,0),fd=fv.reduce((a,x)=>a+x.us.d,0),ft=fv.reduce((a,x)=>a+x.them.t,0);
+   if(fs+fd+ft)h+='<div class="tile t-amber" title="Team free-throw violations across these games. Voided = we violated while shooting (our FT did not count). Re-shoot = we violated while defending (they got another attempt)."><div class="v disp">'+(fs+fd)+' · '+ft+'</div><div class="l">FT violations us · them<br><span style="font-size:10px;">'+fs+' voided · '+fd+' re-shoot</span></div></div>';}
   h+='<div class="tile"><div class="v disp">'+(rebAgainstN?(rebAgainst/rebAgainstN).toFixed(1):'—')+'</div><div class="l">Reb against / game</div></div>';
   h+='<div class="tile t-win"><div class="v disp">'+(tovForced/n).toFixed(1)+'</div><div class="l">TOV forced / game</div></div>';
   h+='</div>';
@@ -1432,6 +1443,7 @@ function boxScore(d,g){
   h+='<div><span style="color:var(--muted);">Net</span> <strong class="'+_gNetCls+'">'+(parseFloat(_gNetRtg)>0?'+':'')+_gNetRtg+'</strong></div>';
   h+='<div><span style="color:var(--muted);">Opp FG%</span> <strong>'+_gOppFG+'</strong></div>';
   h+='<div><span style="color:var(--muted);">Poss</span> <strong>'+_gHomePoss+'</strong></div>';
+  {const fv=ftViolCounts(g);if(fv.us.t||fv.them.t)h+='<div title="Team free-throw violations. Voided = violated while shooting, the FT did not count. Re-shoot = violated while defending, the shooter got another attempt."><span style="color:var(--muted);">FT violations</span> us <strong>'+ftViolTxt(fv.us)+'</strong> · them <strong>'+ftViolTxt(fv.them)+'</strong></div>';}
   h+='</div>';
   const hs=homeShots(g);
   if(hs.length){const hsStTable=shotTypeTable(hs);h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:16px;"><div class="court-wrap">'+courtSVG(hs)+'</div><div>'+zoneTable(hs)+(hsStTable?'<div style="margin-top:14px;">'+hsStTable+'</div>':'')+'</div></div>';}

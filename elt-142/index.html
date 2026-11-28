@@ -282,6 +282,31 @@ footer{max-width:1140px;margin:0 auto;padding:0 24px 40px;font-size:12px;color:v
   .hero-meta{gap:18px;}
   .hero-meta-item .v{font-size:22px;}
 }
+/* game video clips (CT_CLIPS) */
+.ctc-filters{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:0 0 12px;}
+.ctc-filters label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+.ctc-filters select{font:inherit;font-size:13px;text-transform:none;letter-spacing:0;font-weight:400;color:inherit;padding:7px 10px;border:1px solid rgba(0,0,0,.15);border-radius:8px;background:#fff;min-width:170px;}
+.ctc-clear{font:inherit;font-size:12px;border:0;background:transparent;color:var(--muted);text-decoration:underline;cursor:pointer;padding:8px 4px;}
+/* game video clips (CT_CLIPS) */
+.ctc-pane{margin-top:22px;padding-top:16px;border-top:1px solid rgba(0,0,0,.08);}
+.ctc-empty{font-size:13px;color:var(--muted);padding:6px 0;}
+.ctc-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(220px,1fr);gap:14px;align-items:start;}
+.ctc-frame video,.ctc-frame iframe{width:100%;aspect-ratio:16/9;background:#000;border:0;border-radius:8px;display:block;}
+.ctc-now{margin-top:8px;font-size:13px;display:flex;flex-direction:column;gap:2px;}.ctc-now span{color:var(--muted);font-size:12px;}
+.ctc-ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted);}
+.ctc-ctrl button,.ctc-back{font:inherit;font-size:13px;border:1px solid rgba(0,0,0,.15);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;color:inherit;}
+.ctc-ctrl button:hover,.ctc-back:hover{border-color:rgba(0,0,0,.35);}
+.ctc-list{max-height:420px;overflow:auto;border:1px solid rgba(0,0,0,.08);border-radius:8px;}
+.ctc-item{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;font:inherit;font-size:12px;padding:9px 10px;border:0;border-left:4px solid transparent;border-bottom:1px solid rgba(0,0,0,.06);background:transparent;cursor:pointer;color:inherit;}
+.ctc-item:hover{background:rgba(0,0,0,.03);}.ctc-item.on{background:#e8edf5;font-weight:600;}
+.ctc-q{color:var(--muted);font-variant-numeric:tabular-nums;}.ctc-d{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.ctc-k{font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;white-space:nowrap;}
+.ctc-k.k-sc{background:#15803d;color:#fff;}.ctc-item[data-k=sc]{border-left-color:#15803d;}.ctc-k.k-as{background:#7e22ce;color:#fff;}.ctc-item[data-k=as]{border-left-color:#7e22ce;}.ctc-k.k-rb{background:#1d4ed8;color:#fff;}.ctc-item[data-k=rb]{border-left-color:#1d4ed8;}.ctc-k.k-st{background:#0e7490;color:#fff;}.ctc-item[data-k=st]{border-left-color:#0e7490;}.ctc-k.k-bk{background:#ea580c;color:#fff;}.ctc-item[data-k=bk]{border-left-color:#ea580c;}.ctc-k.k-to{background:#dc2626;color:#fff;}.ctc-item[data-k=to]{border-left-color:#dc2626;}.ctc-k.k-fl{background:#db2777;color:#fff;}.ctc-item[data-k=fl]{border-left-color:#db2777;}.ctc-k.k-op{background:#64748b;color:#fff;}.ctc-item[data-k=op]{border-left-color:#64748b;}
+.ctc-backrow{margin:14px 0 4px;}.ctc-back{font-weight:600;background:#14213d;color:#fff;border-color:#14213d;padding:9px 16px;}
+.ctc-back:hover{background:#22345e;}
+@media(max-width:760px){.ctc-grid{grid-template-columns:1fr;}.ctc-list{max-height:260px;}}
+/* clips pane inside a sideways-scrolling results table (phones): size to the visible width, stay put while the table scrolls */
+.tbl-wrap:has(.ctc-pane){container-type:inline-size;}
+.tbl-wrap .ctc-pane{position:sticky;left:0;width:calc(100cqw - 28px);box-sizing:border-box;}
 </style>
 <script>
 // ── ADMIN SESSION UNLOCK ────────────────────────────────
@@ -291,7 +316,7 @@ footer{max-width:1140px;margin:0 auto;padding:0 24px 40px;font-size:12px;color:v
 // every team.
 (function(){
 /* BUILD:ADMIN_UNLOCK -- server-validated admin login sets ct_admin; optional club-level
-   flag (e.g. ct_admin_eltham for a club Director of Coaching) comes from team_config club_admin_flag. */
+   flag (for a club Director of Coaching) comes from team_config club_admin_flag. */
 var __CLUB_ADMIN_FLAG__='ct_admin_eltham';
 if(sessionStorage.getItem('ct_admin') === '1' || (__CLUB_ADMIN_FLAG__ && sessionStorage.getItem(__CLUB_ADMIN_FLAG__) === '1')){
 window.__ADMIN_HINT__ = true; // cosmetic only: data access is decided by the server
@@ -341,7 +366,7 @@ const SB_URL='https://uenxuzczcwtmiuzbnoxk.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVlbnh1emN6Y3d0bWl1emJub3hrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM3MTkwMzUsImV4cCI6MjA5OTI5NTAzNX0.rsSJOZDPI7gBw6FeC7WPLwUeIZue2OD8yy8pZvz6xdY';
 /* BUILD:TEAMS_BLOCK:START */
 const TEAMS=[
-  {key:"elt_u14_g2_2627",aliases:[],label:"Eltham 14.2",compLabel:"VJBL",full:"Eltham Wildcats U14 Girls 2",comp:"VJBL · 4×10-min running clock · no shot clock",clockMode:"running",quarterMins:10,gameLenMin:40,
+  {key:"elt_u14_g2_2627",aliases:[],label:"Eltham 14.2",compLabel:"VJBL",full:"Eltham Wildcats U14 Girls 2",comp:"VJBL · 4×10-min running clock · shot clock",clockMode:"running",quarterMins:10,gameLenMin:40,
    roster:{}}
 ];
 /* BUILD:TEAMS_BLOCK:END */
@@ -749,6 +774,106 @@ function ctSafe(v,depth){
   Object.keys(v).forEach(k=>{if(!CT_UNSAFE_KEYS[k])o[ctEsc(k)]=ctSafe(v[k],depth+1);});
   return o;
 }
+/* BUILD:CT_CLIPS:START */
+/* Game video clips (live Nov 2026; clips come from team-data, files on Google Drive). The server decides what each code sees: coach = every approved clip
+   (with who-did-what, incl. opposition), family = only clips of their own child's plays (scores, assists, steals, blocks,
+   rebounds), described by her own actions only. Coach panes get Player + Action filters; a filter matches when ONE play in
+   the clip fits both (Liv + Assist = Liv's assists). Sources: sandbox clip route, an https URL, or a Google Drive file id. */
+const CT_CLIPS=(function(){
+  const full={},lists={},cur={},autoOn={},meta={};
+  const F={p:'',a:''};                       // team-pane filters, kept while moving between games
+  const FP={a:''};                           // single-player pane: action only
+  const SRC_OK=/^(\/__sandbox\/clips\/[A-Za-z0-9_.\/%-]+\.mp4|https:\/\/[^"'<>\s]+)$/;
+  const CATS=[['score','Scores'],['assist','Assists'],['rebound','Rebounds'],['steal','Steals'],['block','Blocks'],['turnover','Turnovers'],['foul','Fouls']];
+  function cat(t){t=String(t||'').replace(/^opp_/,'');
+    if(/^pts_/.test(t))return'score';if(t==='ast')return'assist';if(t==='oreb'||t==='dreb')return'rebound';if(t==='stl')return'steal';
+    if(t==='blk')return'block';if(t==='tov'||t==='team_tov')return'turnover';if(/foul|charge/.test(t))return'foul';return'';}
+  function ok(c){return !!(c&&typeof c==='object'&&/^[A-Za-z0-9_.:-]{1,64}$/.test(String(c.game_id))&&
+    ((typeof c.src==='string'&&SRC_OK.test(c.src))||/^[A-Za-z0-9_-]{10,80}$/.test(String(c.drive_id||''))));}
+  function clean(a){return(Array.isArray(a)?a:[]).filter(ok);}
+  function all(d){return d.clips||(d.team&&d.team.clips)||[];}
+  function forGame(d,g,pid){const gid=String(g.id);return all(d).filter(c=>String(c.game_id)===gid&&(pid==null||(c.pids||[]).some(p=>String(p)===String(pid)))).sort((a,b)=>(+a.t||0)-(+b.t||0));}
+  function isDrive(c){return !!c.drive_id;}
+  function src(c){return isDrive(c)?'https://drive.google.com/file/d/'+c.drive_id+'/preview':c.src;}
+  function kc(k){k=String(k||'').toLowerCase();if(/^opp/.test(k))return'op';if(/score|make|free throw/.test(k))return'sc';if(/assist/.test(k))return'as';if(/rebound/.test(k))return'rb';if(/steal/.test(k))return'st';if(/block/.test(k))return'bk';if(/turnover/.test(k))return'to';if(/foul/.test(k))return'fl';return'op';}
+  function now(c,i,n){return'<strong>'+c.desc+'</strong><span>Q'+c.q+' &middot; '+c.gc+(c.score?' &middot; score after '+c.score:'')+' &middot; clip '+(i+1)+' of '+n+'</span>';}
+  function media(key,c){return isDrive(c)?'<iframe id="'+key+'-v" src="'+src(c)+'" allow="autoplay" allowfullscreen></iframe>'
+    :'<video id="'+key+'-v" controls playsinline preload="metadata" src="'+src(c)+'" onended="CT_CLIPS.ended(\''+key+'\')"></video>';}
+  function match(c,p,a){
+    if(!p&&!a)return true;const acts=Array.isArray(c.acts)?c.acts:[];
+    return acts.some(x=>(!p||(p==='opp'?x.p==='opp':p==='us'?(x.p!=null&&x.p!=='opp'):String(x.p)===p))&&(!a||cat(x.t)===a));
+  }
+  function filt(key){const m=meta[key];return m.team?F:FP;}
+  function body(key){
+    const l=lists[key],m=meta[key];
+    let h='';
+    if(!l.length)return'<div class="ctc-empty">'+(full[key].length?'No clips match this filter.':'No video clips for this game yet.')+'</div>';
+    h+='<div class="ctc-grid"><div class="ctc-main"><div class="ctc-frame">'+media(key,l[0])+'</div>';
+    h+='<div class="ctc-now" id="'+key+'-now">'+now(l[0],0,l.length)+'</div>';
+    h+='<div class="ctc-ctrl"><button type="button" onclick="CT_CLIPS.step(\''+key+'\',-1)">&#9664; Prev</button><button type="button" onclick="CT_CLIPS.step(\''+key+'\',1)">Next &#9654;</button>';
+    if(!isDrive(l[0]))h+='<label><input type="checkbox"'+(autoOn[key]?' checked':'')+' onchange="CT_CLIPS.auto(\''+key+'\',this.checked)"> Auto-play next</label>';
+    h+='</div></div><div class="ctc-list">';
+    l.forEach((c,i)=>{const k=kc(c.kind);h+='<button type="button" class="ctc-item'+(i===0?' on':'')+'" data-k="'+k+'" id="'+key+'-i'+i+'" onclick="CT_CLIPS.play(\''+key+'\','+i+')"><span class="ctc-q">Q'+c.q+' '+c.gc+'</span><span class="ctc-d" title="'+c.desc+'">'+c.desc+'</span><span class="ctc-k k-'+k+'">'+c.kind+'</span></button>';});
+    return h+'</div></div>';
+  }
+  function head(key){const n=full[key].length,k=lists[key].length;return'Game video &middot; '+(k===n?n+' clip'+(n===1?'':'s'):k+' of '+n+' clips');}
+  function filters(d,key){
+    const m=meta[key],f=filt(key),list=full[key];
+    if(!list.some(c=>Array.isArray(c.acts)))return'';                       // families: server sends no play detail
+    let h='<div class="ctc-filters">';
+    if(m.team){
+      const roster=(d.team&&d.team.roster)||{},seen={};let opp=false;
+      list.forEach(c=>(c.acts||[]).forEach(x=>{if(x.p==='opp')opp=true;else if(x.p!=null)seen[String(x.p)]=1;}));
+      const pids=Object.keys(seen).sort((a,b)=>String((roster[a]||{}).name||a).localeCompare(String((roster[b]||{}).name||b)));
+      h+='<label>Player<select onchange="CT_CLIPS.setF(\''+key+'\',\'p\',this.value)"><option value="">All players (both teams)</option><option value="us"'+(f.p==='us'?' selected':'')+'>Our team (all)</option>';
+      pids.forEach(p=>{const r=roster[p]||{};h+='<option value="'+p+'"'+(f.p===p?' selected':'')+'>'+(r.num?r.num+' ':'')+(r.name||('#'+p))+'</option>';});
+      if(opp)h+='<option value="opp"'+(f.p==='opp'?' selected':'')+'>Opposition (all)</option>';
+      h+='</select></label>';
+    }
+    const present={};list.forEach(c=>(c.acts||[]).forEach(x=>{const k=cat(x.t);if(k)present[k]=1;}));
+    h+='<label>Action<select onchange="CT_CLIPS.setF(\''+key+'\',\'a\',this.value)"><option value="">All actions</option>';
+    CATS.forEach(([k,lbl])=>{if(present[k]||f.a===k)h+='<option value="'+k+'"'+(f.a===k?' selected':'')+'>'+lbl+'</option>';});
+    h+='</select></label>';
+    if(f.p||f.a)h+='<button type="button" class="ctc-clear" onclick="CT_CLIPS.clearF(\''+key+'\')">Clear filters</button>';
+    return h+'</div>';
+  }
+  function refilter(key){const f=filt(key),m=meta[key];lists[key]=full[key].filter(c=>match(c,m.team?f.p:'',f.a));cur[key]=0;}
+  function pane(d,g,pid){
+    const key=('ctc_'+String(g.id)+'_'+(pid==null?'all':String(pid))).replace(/[^A-Za-z0-9_]/g,'_');
+    full[key]=forGame(d,g,pid);meta[key]={team:pid==null,d:d};if(autoOn[key]==null)autoOn[key]=true;refilter(key);
+    if(!full[key].length)return'<div class="ctc-pane" id="'+key+'"><div class="sec-h" style="margin-bottom:10px;">Game video</div><div class="ctc-empty">No video clips for this game yet.</div></div>';
+    return'<div class="ctc-pane" id="'+key+'"><div class="sec-h" style="margin-bottom:10px;" id="'+key+'-h">'+head(key)+'</div><div id="'+key+'-f">'+filters(d,key)+'</div><div id="'+key+'-b">'+body(key)+'</div></div>';
+  }
+  function redraw(key){
+    const el=document.getElementById(key+'-v');if(el&&el.pause)try{el.pause();}catch(e){}
+    refilter(key);const m=meta[key];
+    const h=document.getElementById(key+'-h'),f=document.getElementById(key+'-f'),b=document.getElementById(key+'-b');
+    if(h)h.innerHTML=head(key);if(f)f.innerHTML=filters(m.d,key);if(b)b.innerHTML=body(key);
+  }
+  function setF(key,k,v){const f=filt(key);f[k]=String(v||'');redraw(key);}
+  function clearF(key){const f=filt(key);f.p='';f.a='';if(f===FP)FP.a='';redraw(key);}
+  function play(key,i,noStart){
+    const l=lists[key];if(!l||!l.length)return;i=(i+l.length)%l.length;cur[key]=i;const c=l[i];
+    const el=document.getElementById(key+'-v');if(!el)return;
+    if(el.tagName==='IFRAME'||isDrive(c)){el.outerHTML=media(key,c);}
+    else{el.src=src(c);if(!noStart){const p=el.play();if(p&&p.catch)p.catch(function(){});}}
+    const nw=document.getElementById(key+'-now');if(nw)nw.innerHTML=now(c,i,l.length);
+    l.forEach((_,j)=>{const it=document.getElementById(key+'-i'+j);if(it)it.classList.toggle('on',j===i);});
+    const it=document.getElementById(key+'-i'+i);if(it&&it.scrollIntoView)it.scrollIntoView({block:'nearest'});
+  }
+  function step(key,dlt){play(key,(cur[key]||0)+dlt);}
+  function ended(key){const l=lists[key]||[];if(autoOn[key]&&(cur[key]||0)<l.length-1)play(key,(cur[key]||0)+1);}
+  function auto(key,on){autoOn[key]=!!on;}
+  function back(kind){return'<div class="ctc-backrow"><button type="button" class="ctc-back" onclick="CT_CLIPS.goBack(\''+(kind==='player'?'player':'team')+'\')">&#8592; Back to games list</button></div>';}
+  function goBack(kind){
+    document.querySelectorAll('.ctc-pane video').forEach(v=>{try{v.pause();}catch(e){}});
+    if(kind==='player')expandedParentGame=null;else expandedGame=null;
+    render();
+    setTimeout(function(){const el=document.getElementById(kind==='player'?'ct-pgames-list':'ct-games-list');if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'start'});},30);
+  }
+  return{clean,pane,play,step,ended,auto,back,goBack,forGame,setF,clearF,match,cat};
+})();
+/* BUILD:CT_CLIPS:END */
 function ctSafeGame(g,i){
   if(!g||typeof g!=='object'||Array.isArray(g))return null;
   g=ctSafe(g);
@@ -762,6 +887,7 @@ async function loadTeam(teamKey){
   const t=TEAMS.find(t=>t.key===teamKey);
   const payload=await CT_AUTH.fetchTeam();           // server checks access; this team only
   t.roster=ctSafe((payload.team&&payload.team.roster)||{})||{};  // names come from the server, never this file
+  t.clips=CT_CLIPS.clean(ctSafe(Array.isArray(payload.clips)?payload.clips:[])||[]);  // game video clips: server-scoped like games
   const rows=payload.games||[];
   const games=rows.map(r=>{try{return typeof r==='string'?JSON.parse(r):r;}catch(e){return null;}})
     .map((g,i)=>ctSafeGame(g,i))
@@ -913,6 +1039,15 @@ function oppTeamTotals(g){
    Page-level only: the data still reaches the browser until team-data filters it by package. */
 function oppShotsAllowed(){try{return TEAM_PACKAGE==='team_plus'||CT_AUTH.isAdmin();}catch(e){return false;}}
 function oppShots(g){if(!oppShotsAllowed())return[];return(g.shots||[]).filter(s=>s.shotTeam==='opp');}
+/* FTVIOL v1 */
+// Team FT violations (tracker Nov 2026). s = violated while shooting (FT voided), d = violated while defending (opp re-shoots).
+// Counters live on g.teamA / g.teamB; games logged before this feature have none -> 0.
+function ftViolCounts(g){
+  const c=T=>({s:+((T&&T.ftViolShoot)||0)||0,d:+((T&&T.ftViolDef)||0)||0});
+  const us=c(g.teamA||g.summary),them=c(g.teamB||g.oppSummary);
+  us.t=us.s+us.d;them.t=them.s+them.d;return{us,them};
+}
+function ftViolTxt(f){return f.t+(f.t?' <span style="color:var(--muted);">('+f.s+' voided · '+f.d+' re-shoot)</span>':'');}
 function timeoutCounts(g){
   let h=0,a=0;
   (g.timeline||[]).forEach(ev=>{if(ev.type==='timeout')h++;else if(ev.type==='opp_timeout')a++;});
@@ -1365,6 +1500,8 @@ function vOverview(d){
   h+='<div class="tile t-win"><div class="v disp">'+(toPts.home/n).toFixed(1)+'</div><div class="l">Pts off turnovers</div></div>';
   h+='<div class="tile t-loss"><div class="v disp">'+(toPts.opp/n).toFixed(1)+'</div><div class="l">Opp pts off our TOV</div></div>';
   h+='<div class="tile t-amber"><div class="v disp">'+foul+' · '+viol+'</div><div class="l">Fouls · Violations</div></div>';
+  {const fv=gs.map(ftViolCounts),fs=fv.reduce((a,x)=>a+x.us.s,0),fd=fv.reduce((a,x)=>a+x.us.d,0),ft=fv.reduce((a,x)=>a+x.them.t,0);
+   if(fs+fd+ft)h+='<div class="tile t-amber" title="Team free-throw violations across these games. Voided = we violated while shooting (our FT did not count). Re-shoot = we violated while defending (they got another attempt)."><div class="v disp">'+(fs+fd)+' · '+ft+'</div><div class="l">FT violations us · them<br><span style="font-size:10px;">'+fs+' voided · '+fd+' re-shoot</span></div></div>';}
   h+='<div class="tile"><div class="v disp">'+(rebAgainstN?(rebAgainst/rebAgainstN).toFixed(1):'—')+'</div><div class="l">Reb against / game</div></div>';
   h+='<div class="tile t-win"><div class="v disp">'+(tovForced/n).toFixed(1)+'</div><div class="l">TOV forced / game</div></div>';
   h+='</div>';
@@ -1378,7 +1515,7 @@ function vGames(d){
   const gf=window.gamesTypeFilter||'all';
   const gTypeLbls={all:'All types',vjbl:COMP_LABEL,domestic:'Domestic',tournament:'Tournament'};
   const gs=gf==='all'?allGsV:allGsV.filter(g=>(g.gameType||'vjbl')===gf);
-  let h='<div class="card"><div class="sec-h">Results</div>';
+  let h='<div class="card" id="ct-games-list"><div class="sec-h">Results</div>';
   if(IS_COACH){
     h+='<div class="filters"><label class="flt">Game type<select onchange="window.gamesTypeFilter=this.value;render();">';
     ['all','vjbl','domestic','tournament'].forEach(t=>{h+='<option value="'+t+'"'+(gf===t?' selected':'')+'>'+gTypeLbls[t]+'</option>';});
@@ -1400,7 +1537,7 @@ function vGames(d){
       h+='<td>'+g._tot.tov+'</td><td>'+g._tot.reb+'</td>';
     }
     h+='</tr>';
-    if(open)h+='<tr class="gm-detail"><td colspan="8">'+boxScore(d,g)+'</td></tr>';
+    if(open)h+='<tr class="gm-detail"><td colspan="8">'+CT_CLIPS.back('team')+boxScore(d,g)+CT_CLIPS.pane(d,g,null)+CT_CLIPS.back('team')+'</td></tr>';
   });
   return h+'</tbody></table></div></div>';
 }
@@ -1432,6 +1569,7 @@ function boxScore(d,g){
   h+='<div><span style="color:var(--muted);">Net</span> <strong class="'+_gNetCls+'">'+(parseFloat(_gNetRtg)>0?'+':'')+_gNetRtg+'</strong></div>';
   h+='<div><span style="color:var(--muted);">Opp FG%</span> <strong>'+_gOppFG+'</strong></div>';
   h+='<div><span style="color:var(--muted);">Poss</span> <strong>'+_gHomePoss+'</strong></div>';
+  {const fv=ftViolCounts(g);if(fv.us.t||fv.them.t)h+='<div title="Team free-throw violations. Voided = violated while shooting, the FT did not count. Re-shoot = violated while defending, the shooter got another attempt."><span style="color:var(--muted);">FT violations</span> us <strong>'+ftViolTxt(fv.us)+'</strong> · them <strong>'+ftViolTxt(fv.them)+'</strong></div>';}
   h+='</div>';
   const hs=homeShots(g);
   if(hs.length){const hsStTable=shotTypeTable(hs);h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:16px;"><div class="court-wrap">'+courtSVG(hs)+'</div><div>'+zoneTable(hs)+(hsStTable?'<div style="margin-top:14px;">'+hsStTable+'</div>':'')+'</div></div>';}
@@ -1897,7 +2035,7 @@ function playerPanelParent(d,pid){
   h+='<div class="chart-card"><h4>Fouls per game</h4>'+barChart(sortedGames,g=>_tf(g.summary.stats[pid]||{}),null,'#d9413f')+'</div>';
   h+='</div></div>';
   // Game by game — sorted by round, expandable rows
-  h+='<div class="card"><div class="sec-h">Game by game &nbsp;·&nbsp; <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;">tap any game for full stats &amp; shot chart</span></div>';
+  h+='<div class="card" id="ct-pgames-list"><div class="sec-h">Game by game &nbsp;·&nbsp; <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;">tap any game for full stats &amp; shot chart</span></div>';
   h+='<div class="tbl-wrap"><table><thead><tr><th>Game</th><th>Result</th><th>Min</th><th>Pts</th><th>3P</th><th>Reb</th><th>Ast</th><th></th></tr></thead><tbody>';
   pergame.forEach(r=>{
     const gid=String(r.g.id);
@@ -1915,7 +2053,7 @@ function playerPanelParent(d,pid){
     h+='<td style="color:var(--subtle);font-size:11px;text-align:center;">'+(open?'▲':'▼')+'</td>';
     h+='</tr>';
     if(open){
-      h+='<tr class="pgm-expand"><td colspan="8">'+parentGameExpand(d,pid,r.g)+'</td></tr>';
+      h+='<tr class="pgm-expand"><td colspan="8">'+CT_CLIPS.back('player')+parentGameExpand(d,pid,r.g)+CT_CLIPS.pane(d,r.g,pid)+CT_CLIPS.back('player')+'</td></tr>';
     }
   });
   h+='</tbody></table></div></div>';
